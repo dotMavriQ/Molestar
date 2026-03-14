@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Molestar - Privacy Policy</title>
+  <style>
+    body {
+      background: #1a1a2e;
+      color: #e0e0e0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 640px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      line-height: 1.7;
+    }
+    h1 { color: #d4af37; margin-bottom: 0.5rem; }
+    h2 { color: #d4af37; margin-top: 1.5rem; font-size: 1.1rem; }
+    p { margin: 0.5rem 0; }
+    a { color: #d4af37; }
+    .date { color: #888; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <h1>Molestar Privacy Policy</h1>
+  <p class="date">Last updated: March 2026</p>
+
+  <h2>What data does Molestar access?</h2>
+  <p>Molestar reads your bookmark folder structure (names and URLs only) so you can select folders to protect. It queries <strong>am.i.mullvad.net</strong> to determine whether you are connected to Mullvad VPN.</p>
+
+  <h2>What data is stored?</h2>
+  <p>Your list of protected URLs and selected bookmark folder IDs are stored locally via the browser's sync storage. VPN check results (connected/disconnected status, IP, and server location) are cached in local storage. All data stays in your browser.</p>
+
+  <h2>What data is transmitted?</h2>
+  <p>Molestar sends a single HTTPS request to <strong>am.i.mullvad.net/json</strong> periodically (every 2 minutes) and when you visit a protected site. This is Mullvad's own public connection check API. No other network requests are made. No data is sent to the extension developer or any third party.</p>
+
+  <h2>What data is collected?</h2>
+  <p>None. Molestar does not collect, transmit, or sell any user data.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about this policy can be directed to the developer via <a href="https://liberapay.com/dotmavriq">Liberapay</a>.</p>
+</body>
+</html>
