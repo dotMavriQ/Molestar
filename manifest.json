@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Molestar",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Blocks protected sites unless Mullvad VPN is active.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -13,10 +13,25 @@
     "bookmarks",
     "webNavigation",
     "declarativeNetRequest",
-    "alarms"
+    "alarms",
+    "contextMenus",
+    "clipboardRead",
+    "notifications"
   ],
   "host_permissions": [
-    "https://am.i.mullvad.net/*"
+    "<all_urls>"
+  ],
+  "commands": {
+    "add-current-site": {
+      "suggested_key": { "default": "Alt+Shift+M" },
+      "description": "Protect the current site"
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["blocked.html", "blocked.css", "theme.css", "icons/molestar.png"],
+      "matches": ["<all_urls>"]
+    }
   ],
   "background": {
     "service_worker": "background.js"

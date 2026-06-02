@@ -1,0 +1,99 @@
+/* ── Molestar design tokens & shared primitives ──────────────
+   One source of truth for the navy/gold theme, shared by
+   popup.html and blocked.html. */
+
+:root {
+  /* Surfaces */
+  --navy-900: #1a1a2e;   /* app background */
+  --navy-800: #16213e;   /* panels, inputs */
+  --navy-700: #1f2f4e;   /* hover surface */
+  --border:   #2a2a4a;   /* dividers */
+  --border-soft: #333;   /* input borders */
+
+  /* Accent */
+  --gold:     #d4af37;
+  --gold-600: #c9a030;
+  --gold-ring: rgba(212, 175, 55, 0.18);
+
+  /* Text */
+  --text:      #e0e0e0;
+  --text-2:    #ccc;
+  --text-dim:  #888;
+  --text-faint:#555;
+
+  /* Signal */
+  --green:     #2ecc71;
+  --green-600: #27ae60;
+  --red:       #e74c3c;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius:    6px;
+  --radius-lg: 8px;
+
+  /* Type */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --speed: 120ms;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--navy-900);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Brand wordmark */
+.brand {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 2px;
+}
+
+/* Status dot, shared by popup header */
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+}
+.status-dot.on  { background: var(--green); box-shadow: 0 0 6px rgba(46, 204, 113, 0.55); }
+.status-dot.off { background: var(--red);   box-shadow: 0 0 6px rgba(231, 76, 60, 0.55); }
+
+/* Button base */
+.btn {
+  font-family: inherit;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-weight: 600;
+  transition: background var(--speed) ease, border-color var(--speed) ease,
+              color var(--speed) ease, transform var(--speed) ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* Thin scrollbars */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-soft); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: #444; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

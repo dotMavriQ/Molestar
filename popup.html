@@ -2,233 +2,38 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-      width: 380px;
-      background: #1a1a2e;
-      color: #e0e0e0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 13px;
-    }
-
-    .header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 16px;
-      border-bottom: 1px solid #2a2a4a;
-    }
-
-    .header img {
-      width: 40px;
-      height: 40px;
-    }
-
-    .header-text h1 {
-      font-size: 18px;
-      color: #d4af37;
-      letter-spacing: 1px;
-    }
-
-    .vpn-status {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-
-    .status-dot.on { background: #2ecc71; box-shadow: 0 0 6px #2ecc7188; }
-    .status-dot.off { background: #e74c3c; box-shadow: 0 0 6px #e74c3c88; }
-
-    .vpn-details {
-      padding: 10px 16px;
-      background: #16213e;
-      font-size: 11px;
-      color: #888;
-      border-bottom: 1px solid #2a2a4a;
-    }
-
-    .vpn-details span { color: #ccc; }
-
-    .section {
-      padding: 14px 16px;
-      border-bottom: 1px solid #2a2a4a;
-    }
-
-    .section-title {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: #d4af37;
-      margin-bottom: 8px;
-    }
-
-    .url-list {
-      list-style: none;
-      max-height: 150px;
-      overflow-y: auto;
-    }
-
-    .url-list li {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 5px 8px;
-      background: #16213e;
-      border-radius: 4px;
-      margin-bottom: 4px;
-      font-family: monospace;
-      font-size: 12px;
-    }
-
-    .url-list li .remove-btn {
-      background: none;
-      border: none;
-      color: #e74c3c;
-      cursor: pointer;
-      font-size: 14px;
-      padding: 0 4px;
-      opacity: 0.6;
-    }
-    .url-list li .remove-btn:hover { opacity: 1; }
-
-    .add-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .add-row input {
-      flex: 1;
-      background: #16213e;
-      border: 1px solid #333;
-      border-radius: 4px;
-      padding: 6px 8px;
-      color: #e0e0e0;
-      font-size: 12px;
-      font-family: monospace;
-    }
-    .add-row input::placeholder { color: #555; }
-    .add-row input:focus { outline: none; border-color: #d4af37; }
-
-    .btn-add {
-      background: #d4af37;
-      color: #1a1a2e;
-      border: none;
-      border-radius: 4px;
-      padding: 6px 12px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 12px;
-    }
-    .btn-add:hover { background: #c9a030; }
-
-    .folder-list {
-      list-style: none;
-      max-height: 120px;
-      overflow-y: auto;
-    }
-
-    .folder-list li {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 5px 8px;
-      background: #16213e;
-      border-radius: 4px;
-      margin-bottom: 4px;
-      font-size: 12px;
-    }
-
-    .folder-select-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .folder-select-row select {
-      flex: 1;
-      background: #16213e;
-      border: 1px solid #333;
-      border-radius: 4px;
-      padding: 6px 8px;
-      color: #e0e0e0;
-      font-size: 12px;
-    }
-    .folder-select-row select:focus { outline: none; border-color: #d4af37; }
-
-    .footer {
-      padding: 12px 16px;
-      text-align: center;
-      border-top: 1px solid #2a2a4a;
-    }
-
-    .footer a {
-      color: #888;
-      text-decoration: none;
-      font-size: 11px;
-    }
-    .footer a:hover { color: #d4af37; }
-
-    .btn-recheck {
-      background: none;
-      border: 1px solid #444;
-      color: #aaa;
-      border-radius: 4px;
-      padding: 3px 10px;
-      cursor: pointer;
-      font-size: 11px;
-      margin-left: 8px;
-    }
-    .btn-recheck:hover { border-color: #d4af37; color: #d4af37; }
-
-    .liberapay {
-      margin-top: 6px;
-    }
-
-    .empty-msg {
-      color: #555;
-      font-style: italic;
-      font-size: 12px;
-      padding: 4px 0;
-    }
-
-    ::-webkit-scrollbar { width: 4px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
-  </style>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <div class="header">
     <img src="icons/icon-48.png" alt="Molestar">
     <div class="header-text">
-      <h1>MOLESTAR</h1>
+      <h1 class="brand">MOLESTAR</h1>
       <div class="vpn-status">
         <span class="status-dot" id="statusDot"></span>
         <span id="statusText">Checking...</span>
-        <button class="btn-recheck" id="recheckBtn">Recheck</button>
+        <button class="btn btn-recheck" id="recheckBtn">Recheck</button>
       </div>
     </div>
   </div>
 
   <div class="vpn-details" id="vpnDetails"></div>
+  <div class="stats" id="statsLine"></div>
 
   <div class="section">
     <div class="section-title">Protected URLs</div>
+    <input class="filter" type="text" id="urlFilter" placeholder="Filter..." hidden>
     <ul class="url-list" id="urlList"></ul>
     <div class="add-row">
       <input type="text" id="urlInput" placeholder="example.com or reddit.com/r/privacy">
-      <button class="btn-add" id="addUrlBtn">Add</button>
+      <button class="btn btn-add" id="addUrlBtn">Add</button>
     </div>
+    <div class="quick-actions">
+      <button class="btn btn-ghost" id="addCurrentBtn">Add current site</button>
+      <button class="btn btn-ghost" id="pasteBtn">Paste</button>
+    </div>
+    <div class="hint" id="urlMsg"></div>
   </div>
 
   <div class="section">
@@ -238,8 +43,18 @@
       <select id="folderSelect">
         <option value="">Select a bookmark folder...</option>
       </select>
-      <button class="btn-add" id="addFolderBtn">Add</button>
+      <button class="btn btn-add" id="addFolderBtn">Add</button>
     </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Backup</div>
+    <div class="quick-actions">
+      <button class="btn btn-ghost" id="exportBtn">Export</button>
+      <button class="btn btn-ghost" id="importBtn">Import</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+    <div class="hint" id="manageMsg"></div>
   </div>
 
   <div class="footer">

@@ -1,0 +1,118 @@
+/* ── Block page ──────────────────────────────────────────── */
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  text-align: center;
+  padding: var(--space-5);
+}
+
+.container {
+  max-width: 520px;
+}
+
+.logo {
+  width: 140px;
+  height: 140px;
+  margin-bottom: var(--space-5);
+  filter: drop-shadow(0 4px 20px rgba(212, 175, 55, 0.3));
+  animation: idle-tilt 6s ease-in-out infinite;
+}
+
+/* Slow, low-amplitude idle — present, not fidgety */
+@keyframes idle-tilt {
+  0%, 92%, 100% { transform: rotate(0deg); }
+  95% { transform: rotate(-2.5deg); }
+  98% { transform: rotate(2.5deg); }
+}
+
+h1 {
+  font-size: 2rem;
+  color: var(--gold);
+  letter-spacing: 2px;
+  margin-bottom: var(--space-2);
+}
+
+.subtitle {
+  font-size: 1.1rem;
+  color: var(--red);
+  margin-bottom: var(--space-5);
+  font-weight: 600;
+}
+
+.blocked-url {
+  background: var(--navy-800);
+  border: 1px solid rgba(231, 76, 60, 0.27);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-2);
+  word-break: break-all;
+  margin-bottom: var(--space-5);
+}
+
+.message {
+  color: var(--text-dim);
+  line-height: 1.6;
+  margin-bottom: var(--space-6);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-4);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.actions .btn {
+  padding: 0.7rem 1.5rem;
+  font-size: 0.95rem;
+}
+
+.btn-retry {
+  background: var(--green);
+  color: var(--navy-900);
+}
+.btn-retry:hover { background: var(--green-600); }
+.btn-retry:disabled { opacity: 0.6; cursor: default; }
+
+.btn-back {
+  background: var(--navy-800);
+  color: var(--text-dim);
+  border: 1px solid var(--border-soft);
+}
+.btn-back:hover { background: var(--navy-700); color: #fff; }
+
+.status-checking {
+  color: var(--gold);
+  font-style: italic;
+  display: none;
+  margin-top: var(--space-4);
+}
+
+.auto-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  font-size: 0.85rem;
+  color: var(--text-faint);
+}
+
+.auto-note .pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  flex: none;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50%      { opacity: 1;    transform: scale(1); }
+}

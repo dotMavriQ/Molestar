@@ -1,6 +1,9 @@
 // ── State ───────────────────────────────────────────────────
 
 let allBookmarkFolders = [];
+let currentUrls = [];
+
+const byId = (id) => document.getElementById(id);
 
 // ── Init ────────────────────────────────────────────────────
 
@@ -9,27 +12,67 @@ document.addEventListener("DOMContentLoaded", async () => {
   await loadProtectedUrls();
   await loadBookmarkFolders();
   await loadProtectedFolders();
+  refreshStats();
 
-  document.getElementById("addUrlBtn").addEventListener("click", addUrl);
-  document.getElementById("urlInput").addEventListener("keydown", (e) => {
+  byId("addUrlBtn").addEventListener("click", addUrl);
+  byId("urlInput").addEventListener("keydown", (e) => {
     if (e.key === "Enter") addUrl();
   });
-  document.getElementById("addFolderBtn").addEventListener("click", addFolder);
-  document.getElementById("recheckBtn").addEventListener("click", async () => {
-    document.getElementById("statusText").textContent = "Checking...";
+  byId("addFolderBtn").addEventListener("click", addFolder);
+  byId("recheckBtn").addEventListener("click", async () => {
+    byId("statusText").textContent = "Checking...";
     await refreshVpnStatus();
   });
+
+  byId("addCurrentBtn").addEventListener("click", addCurrentSite);
+  byId("pasteBtn").addEventListener("click", pasteFromClipboard);
+  byId("urlFilter").addEventListener("input", () => renderUrlList(currentUrls));
+  byId("exportBtn").addEventListener("click", exportLists);
+  byId("importBtn").addEventListener("click", () => byId("importFile").click());
+  byId("importFile").addEventListener("change", importLists);
 });
+
+// ── Helpers ─────────────────────────────────────────────────
+
+function normalizeInput(value) {
+  return value.trim().toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/^www\./, "")
+    .replace(/\/+$/, "");
+}
+
+function appendEmpty(list, text) {
+  const li = document.createElement("li");
+  li.className = "empty-msg";
+  li.textContent = text;
+  list.appendChild(li);
+}
+
+function flashMsg(el, text) {
+  if (!el) return;
+  el.textContent = text;
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => { el.textContent = ""; }, 2500);
+}
+
+async function refreshStats() {
+  try {
+    const stats = await chrome.runtime.sendMessage({ type: "getStats" });
+    const n = (stats && stats.total) || 0;
+    byId("statsLine").textContent = n
+      ? `${n} domain${n === 1 ? "" : "s"} protected`
+      : "";
+  } catch { /* background may be waking up */ }
+}
 
 // ── VPN Status ──────────────────────────────────────────────
 
 async function refreshVpnStatus() {
   const status = await chrome.runtime.sendMessage({ type: "recheckVpn" });
-  const dot = document.getElementById("statusDot");
-  const text = document.getElementById("statusText");
-  const details = document.getElementById("vpnDetails");
+  const dot = byId("statusDot");
+  const text = byId("statusText");
+  const details = byId("vpnDetails");
 
-  // Clear previous content safely
   details.textContent = "";
 
   if (status && status.connected) {
@@ -65,52 +108,89 @@ async function loadProtectedUrls() {
 }
 
 function renderUrlList(urls) {
-  const list = document.getElementById("urlList");
+  currentUrls = urls;
+  const list = byId("urlList");
+  const filter = byId("urlFilter");
+
+  filter.hidden = urls.length <= 6;
+  const query = filter.hidden ? "" : filter.value.trim().toLowerCase();
+  const shown = query ? urls.filter(u => u.toLowerCase().includes(query)) : urls;
+
   list.textContent = "";
 
   if (urls.length === 0) {
-    const li = document.createElement("li");
-    li.className = "empty-msg";
-    li.textContent = "No protected URLs yet";
-    list.appendChild(li);
+    appendEmpty(list, "No protected URLs yet — try “Add current site”.");
+    return;
+  }
+  if (shown.length === 0) {
+    appendEmpty(list, "No matches.");
     return;
   }
 
-  for (const url of urls) {
-    const li = document.createElement("li");
+  for (const url of shown) list.appendChild(urlItem(url));
+}
 
-    const span = document.createElement("span");
-    span.textContent = url;
+function urlItem(url) {
+  const li = document.createElement("li");
 
-    const btn = document.createElement("button");
-    btn.className = "remove-btn";
-    btn.textContent = "\u00d7";
-    btn.addEventListener("click", () => removeUrl(url));
+  const span = document.createElement("span");
+  span.className = "url-text";
+  span.textContent = url;
+  span.title = "Click to edit";
+  span.addEventListener("click", () => startEdit(li, url));
 
-    li.appendChild(span);
-    li.appendChild(btn);
-    list.appendChild(li);
-  }
+  const btn = document.createElement("button");
+  btn.className = "remove-btn";
+  btn.textContent = "×";
+  btn.title = "Remove";
+  btn.addEventListener("click", () => removeUrl(url));
+
+  li.appendChild(span);
+  li.appendChild(btn);
+  return li;
+}
+
+function startEdit(li, oldUrl) {
+  li.textContent = "";
+  li.classList.add("editing");
+
+  const input = document.createElement("input");
+  input.className = "edit-input";
+  input.value = oldUrl;
+
+  let done = false;
+  const commit = async () => {
+    if (done) return;
+    done = true;
+    const next = normalizeInput(input.value);
+    if (!next || next === oldUrl) { renderUrlList(currentUrls); return; }
+    await replaceUrl(oldUrl, next);
+  };
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") commit();
+    else if (e.key === "Escape") { done = true; renderUrlList(currentUrls); }
+  });
+  input.addEventListener("blur", commit);
+
+  li.appendChild(input);
+  input.focus();
+  input.select();
 }
 
 async function addUrl() {
-  const input = document.getElementById("urlInput");
-  let url = input.value.trim();
+  const input = byId("urlInput");
+  const url = normalizeInput(input.value);
   if (!url) return;
 
-  // Strip protocol and www for storage
-  url = url.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, "");
-
   const { protectedUrls = [] } = await chrome.storage.sync.get("protectedUrls");
-  if (protectedUrls.includes(url)) {
-    input.value = "";
-    return;
+  if (!protectedUrls.includes(url)) {
+    protectedUrls.push(url);
+    await chrome.storage.sync.set({ protectedUrls });
+    renderUrlList(protectedUrls);
+    refreshStats();
   }
-
-  protectedUrls.push(url);
-  await chrome.storage.sync.set({ protectedUrls });
   input.value = "";
-  renderUrlList(protectedUrls);
 }
 
 async function removeUrl(url) {
@@ -118,13 +198,123 @@ async function removeUrl(url) {
   protectedUrls = protectedUrls.filter(u => u !== url);
   await chrome.storage.sync.set({ protectedUrls });
   renderUrlList(protectedUrls);
+  refreshStats();
+}
+
+async function replaceUrl(oldUrl, next) {
+  let { protectedUrls = [] } = await chrome.storage.sync.get("protectedUrls");
+  if (!protectedUrls.includes(oldUrl)) { renderUrlList(protectedUrls); return; }
+
+  protectedUrls = protectedUrls.includes(next)
+    ? protectedUrls.filter(u => u !== oldUrl)        // merge into existing
+    : protectedUrls.map(u => (u === oldUrl ? next : u));
+
+  await chrome.storage.sync.set({ protectedUrls });
+  renderUrlList(protectedUrls);
+  refreshStats();
+}
+
+// ── Quick add: current tab + clipboard ──────────────────────
+
+async function addCurrentSite() {
+  const res = await chrome.runtime.sendMessage({ type: "addCurrentSite" });
+  if (res && res.added) {
+    await loadProtectedUrls();
+    refreshStats();
+    flashMsg(byId("urlMsg"), "Added " + res.domain);
+  } else if (res && res.reason === "exists") {
+    flashMsg(byId("urlMsg"), res.domain + " is already protected");
+  } else if (res && res.reason === "invalid") {
+    flashMsg(byId("urlMsg"), "This page can’t be protected");
+  } else {
+    flashMsg(byId("urlMsg"), "Couldn’t read the current tab");
+  }
+}
+
+async function pasteFromClipboard() {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (text && text.trim()) {
+      byId("urlInput").value = text.trim();
+      byId("urlInput").focus();
+    } else {
+      flashMsg(byId("urlMsg"), "Clipboard is empty");
+    }
+  } catch {
+    flashMsg(byId("urlMsg"), "Couldn’t read clipboard");
+  }
+}
+
+// ── Import / Export ─────────────────────────────────────────
+
+async function exportLists() {
+  const { protectedUrls = [], protectedBookmarkFolders = [] } =
+    await chrome.storage.sync.get(["protectedUrls", "protectedBookmarkFolders"]);
+
+  const payload = {
+    app: "molestar",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    protectedUrls,
+    protectedBookmarkFolders
+  };
+
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "molestar-lists.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  flashMsg(byId("manageMsg"), `Exported ${protectedUrls.length} URL(s)`);
+}
+
+async function importLists(e) {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+
+  try {
+    const data = JSON.parse(await file.text());
+    const incomingUrls = Array.isArray(data.protectedUrls) ? data.protectedUrls : [];
+    const incomingFolders = Array.isArray(data.protectedBookmarkFolders) ? data.protectedBookmarkFolders : [];
+
+    const cur = await chrome.storage.sync.get(["protectedUrls", "protectedBookmarkFolders"]);
+    const beforeCount = (cur.protectedUrls || []).length;
+
+    const mergedUrls = [...new Set([
+      ...(cur.protectedUrls || []),
+      ...incomingUrls.map(normalizeInput).filter(Boolean)
+    ])];
+    const mergedFolders = [...new Set([
+      ...(cur.protectedBookmarkFolders || []),
+      ...incomingFolders
+    ])];
+
+    await chrome.storage.sync.set({
+      protectedUrls: mergedUrls,
+      protectedBookmarkFolders: mergedFolders
+    });
+
+    await loadProtectedUrls();
+    await loadProtectedFolders();
+    refreshStats();
+
+    const newUrls = mergedUrls.length - beforeCount;
+    flashMsg(byId("manageMsg"), `Imported — ${newUrls} new URL(s)`);
+  } catch {
+    flashMsg(byId("manageMsg"), "Invalid backup file");
+  }
 }
 
 // ── Bookmark Folders ────────────────────────────────────────
 
 async function loadBookmarkFolders() {
   allBookmarkFolders = await chrome.runtime.sendMessage({ type: "getBookmarkFolders" });
-  const select = document.getElementById("folderSelect");
+  const select = byId("folderSelect");
   select.textContent = "";
 
   const defaultOpt = document.createElement("option");
@@ -146,14 +336,11 @@ async function loadProtectedFolders() {
 }
 
 function renderFolderList(folderIds) {
-  const list = document.getElementById("folderList");
+  const list = byId("folderList");
   list.textContent = "";
 
   if (folderIds.length === 0) {
-    const li = document.createElement("li");
-    li.className = "empty-msg";
-    li.textContent = "No protected folders yet";
-    list.appendChild(li);
+    appendEmpty(list, "No protected folders yet");
     return;
   }
 
@@ -166,7 +353,8 @@ function renderFolderList(folderIds) {
 
     const btn = document.createElement("button");
     btn.className = "remove-btn";
-    btn.textContent = "\u00d7";
+    btn.textContent = "×";
+    btn.title = "Remove";
     btn.addEventListener("click", () => removeFolder(id));
 
     li.appendChild(span);
@@ -176,7 +364,7 @@ function renderFolderList(folderIds) {
 }
 
 async function addFolder() {
-  const select = document.getElementById("folderSelect");
+  const select = byId("folderSelect");
   const folderId = select.value;
   if (!folderId) return;
 
@@ -187,6 +375,7 @@ async function addFolder() {
   await chrome.storage.sync.set({ protectedBookmarkFolders });
   select.value = "";
   renderFolderList(protectedBookmarkFolders);
+  refreshStats();
 }
 
 async function removeFolder(folderId) {
@@ -194,4 +383,5 @@ async function removeFolder(folderId) {
   protectedBookmarkFolders = protectedBookmarkFolders.filter(id => id !== folderId);
   await chrome.storage.sync.set({ protectedBookmarkFolders });
   renderFolderList(protectedBookmarkFolders);
+  refreshStats();
 }
